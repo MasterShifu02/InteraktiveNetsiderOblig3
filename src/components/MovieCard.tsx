@@ -1,23 +1,31 @@
 import { Link } from "react-router-dom";
 import type { OmdbMovie } from "../types/omdb";
+import { UrlTitleSlugg } from "./Slugg";
 
-// bruker props for å sende data til komponenten, gjennom OmdbMovie type.
 type MovieCardProps = {
     movie: OmdbMovie
 };
 
-// lager komponenten og destructurerer movie fra props
+
 export default function MovieCard({ movie }: MovieCardProps) {
+
+let Poster = movie.Poster;
+const placeholder = "https://placehold.co/400";
+const posterNotAvailable = "N/A";
+
+if (Poster === posterNotAvailable) {
+    Poster = placeholder
+}   else {
+    Poster
+}
+
   return (
-    <article>
-      <Link to={`/${movie.Title}`}>
-        {movie.Poster !== 'N/A' ? (
-          <img src={movie.Poster} alt={movie.Title} />
-        ) : (
-          <p>Ingen poster tilgjengelig</p>
-        )}
-        <h2>{movie.Title}</h2>
-        <p>{movie.Year}</p>
+    <article className="MovieCard">
+      <Link to={`/${UrlTitleSlugg(movie.Title)}`}>
+        <h1>{movie.Title}</h1>
+        <h2>From Year: {movie.Year}</h2>
+        <img src={Poster} onError={(e) => { e.currentTarget.src = placeholder }} />
+
       </Link>
     </article>
   )

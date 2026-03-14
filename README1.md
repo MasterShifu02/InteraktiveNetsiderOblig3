@@ -4,7 +4,8 @@ Here is your key:
 
 Please append it to all of your API requests,
 
-OMDb API: http://www.omdbapi.com/?i=tt3896198&apikey=9f07f39d
+OMDb API: 
 
-Click the following URL to activate your key: http://www.omdbapi.com/apikey.aspx?VERIFYKEY=388302bf-927a-491b-bca5-3bfa5205806f
+Click the following URL to activate your key: 
 If you did not make this request, please disregard this email.
+

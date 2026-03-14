@@ -1,37 +1,40 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import SearchHistory from "../components/SearchHistory";
+import type { OmdbMovie } from "../types/omdb";
+import MovieSearch from "../components/MovieSearch";
+
 
 export default function Home() {
+    
+    
+    const [search, setSearch] = useState('')
+    const [movies, setMovies] = useState<OmdbMovie[]>([])
 
-const [search, setSearch] = useState('')
-const storedHistory = localStorage.getItem('search')
-const [focused, setFocused] = useState(false)
+    //blir alltid maks 10 i resultat for nå
+    const [searched, setSearched] = useState('')
+    
+    const apiKey = import.meta.env.VITE_API_KEY;
+    const baseUrl = `https://www.omdbapi.com/?apikey=${apiKey}`;
 
-const [history, setHistory] = useState<string[]>(
-  storedHistory ? JSON.parse(storedHistory) : []
-)
-
-console.log("Denne kommer fra storage, ", storedHistory)
-
-const baseUrl = `https://www.omdbapi.com/?s=${search}&apikey=`
-const apiKey = import.meta.env.VITE_API_KEY;
-
-useEffect(() => {
-    localStorage.setItem('search', JSON.stringify(history))
-}, [history]);
 
     const getMovies = async () => {
-        try 
-        {
-            const response = await fetch(`${baseUrl}${apiKey}&`)
-            const data = await response.json()
-            console.log(data)
-
+        const jamesBondEffect = search || "James Bond"
+        
+        const response = await fetch(`${baseUrl}&s=${jamesBondEffect}`)
+        const data = await response.json()
+        
+        if (data.Search) {
+            setMovies(data.Search)
+        }   else {
+            setMovies([])
         }
-        catch (err) {
-            console.error(err);
-        }
+        console.log(data);
     }
+
+    useEffect(()=>{
+        getMovies()
+    },[])
+
+
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value)
@@ -41,48 +44,40 @@ useEffect(() => {
     const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (!search.trim()) return;
+        const minimumSearchInt = 3;
+        if (search.length < minimumSearchInt) return;
 
         getMovies();
-        setHistory((prev) => [...prev, search]);
         setSearch('');
+        setSearched(search);
     }
-
-    const handleFocus = () => {
-        setFocused(true);
-        console.log('Input fikk fokus');
-    }
-
-    const handleBlur = () => {
-        setFocused(false);
-        console.log('Input mistet fokus');
-    }
-
-
-
-    console.log(history);
-
 
     return  (
         <main>
-            <h1>Welcome to the Movie App</h1>
+            <h1>Home: Movie Library</h1>
             <form onSubmit={handleSubmit}>
                 <label>
-                    Søk etter film
+                    Search for a movie:
                     <input
                         type="search"
-                        placeholder="Search for a movie..."
+                        placeholder="James Bond"
                         value={search}
                         onChange={handleChange}
-                        onFocus={handleFocus}
-                        onBlur={handleBlur}
-
 
                     />
                 </label> 
-            {!focused ? <SearchHistory history={history} />: null}
                 <button type="submit">Get Movies</button>
             </form>
+
+            <section>
+                <h2>Search results for {searched || "James Bond"}: {movies.length}</h2> 
+
+                <MovieSearch movielist={movies} />
+            </section>
+
+            <footer className="footer">
+                <p>API: Omdb</p>
+            </footer>
         </main>
     )
 }
